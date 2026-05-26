@@ -1,0 +1,192 @@
+openapi: 3.0.3
+info:
+  title: Task Management API
+  description: Technical assessment REST API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8000/api
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: JWT token and user
+  /auth/logout:
+    post:
+      summary: Logout
+      responses:
+        '200':
+          description: Logged out
+  /auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200':
+          description: User profile
+  /tasks:
+    get:
+      summary: List tasks
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: per_page, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: priority, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: sort_by, in: query, schema: { type: string } }
+        - { name: sort_dir, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200':
+          description: Paginated tasks
+    post:
+      summary: Create task
+      responses:
+        '201':
+          description: Created
+  /tasks/bulk-status:
+    post:
+      summary: Queue bulk status update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [task_ids, status]
+              properties:
+                task_ids: { type: array, items: { type: integer } }
+                status: { type: string }
+      responses:
+        '202':
+          description: Queued
+  /tasks/export:
+    post:
+      summary: Queue CSV/PDF export
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                format: { type: string, enum: [csv, pdf] }
+      responses:
+        '202':
+          description: Queued
+  /tasks/{id}:
+    get:
+      summary: Get task
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Task
+    put:
+      summary: Update task
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Delete task
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204':
+          description: Deleted
+  /tasks/{id}/attachments:
+    get:
+      summary: List attachments
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Attachment list
+    post:
+      summary: Upload attachment
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '201':
+          description: Uploaded
+  /tasks/{id}/attachments/chunk:
+    post:
+      summary: Chunked upload (large files)
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                upload_id: { type: string, format: uuid }
+                chunk_index: { type: integer }
+                total_chunks: { type: integer }
+                file_name: { type: string }
+                mime_type: { type: string }
+                chunk: { type: string, format: binary }
+      responses:
+        '200':
+          description: Chunk received
+        '201':
+          description: Upload complete
+  /attachments/{id}/download:
+    get:
+      summary: Download attachment
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: File stream
+  /attachments/{id}:
+    delete:
+      summary: Delete attachment
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204':
+          description: Deleted
+  /tasks/{id}/comments:
+    get:
+      summary: List comments
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Comments
+    post:
+      summary: Add comment
+      responses:
+        '201':
+          description: Created
+  /stream/tasks:
+    get:
+      security: []
+      summary: SSE real-time stream
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: text/event-stream
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

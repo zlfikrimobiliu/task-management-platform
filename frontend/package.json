@@ -1,0 +1,33 @@
+{
+  "name": "task-management-frontend",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:integration": "vitest run tests/nuxt/integration",
+    "test:e2e": "playwright test",
+    "test:e2e:servers": "cross-env PW_START_SERVERS=1 playwright test",
+    "test:all": "vitest run && playwright test"
+  },
+  "dependencies": {
+    "nuxt": "^4.4.6",
+    "vue": "^3.5.34",
+    "vue-router": "^5.0.7"
+  },
+  "devDependencies": {
+    "@nuxt/test-utils": "^4.0.0",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.19.19",
+    "@vue/test-utils": "^2.4.6",
+    "cross-env": "^7.0.3",
+    "happy-dom": "^20.0.11",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}
